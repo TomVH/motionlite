@@ -3,31 +3,209 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MotionLite — Live Wallpaper Studio for Android</title>
+  <title>MotionLite — Live GPU Wallpapers &amp; Photo Studio for Android</title>
+  <meta name="description" content="Ultra-light (<1 MB), 100% offline GPU live wallpapers, Photo Studio, lock screen bursts, charging and call lighting, and foldable unfold animations for Android.">
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 56px auto; padding: 0 20px; line-height: 1.65; color: #e2e8f0; background: #070b12; }
-    h1 { font-size: 2rem; margin: 12px 0 6px; color: #ffffff; }
-    p { color: #94a3b8; }
-    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: rgba(26,240,184,0.14); color: #2cf7c8; border: 1px solid rgba(26,240,184,0.35); font-size: 0.82rem; font-weight: 600; }
-    .card { margin-top: 24px; padding: 20px 22px; border-radius: 16px; background: #0f1724; border: 1px solid rgba(148,163,184,0.18); }
-    a { color: #2cf7c8; text-decoration: none; font-weight: 600; }
-    a:hover { text-decoration: underline; }
-    ul { color: #cbd5e1; padding-left: 20px; }
+    :root {
+      --bg: #070b12;
+      --surface: rgba(255, 255, 255, 0.045);
+      --surface-hover: rgba(255, 255, 255, 0.075);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-accent: rgba(44, 247, 200, 0.32);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2cf7c8;
+      --gold: #f5d47a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 18% -10%, rgba(44, 247, 200, 0.14), transparent 60%),
+        radial-gradient(760px 480px at 85% 6%, rgba(245, 212, 122, 0.10), transparent 58%),
+        var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 56px 20px 64px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(44, 247, 200, 0.10);
+      border: 1px solid var(--border-accent);
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      backdrop-filter: blur(14px);
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.25rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin: 18px 0 14px;
+      color: #ffffff;
+    }
+    .lead {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 0 28px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 28px 0 36px;
+    }
+    .stat {
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+    .stat-val.mint { color: var(--accent); }
+    .stat-val.gold { color: var(--gold); }
+    .stat-lbl {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+    .card {
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+      color: #ffffff;
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+    .footer-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px 22px;
+      border-radius: 20px;
+      background: rgba(44, 247, 200, 0.05);
+      border: 1px solid var(--border-accent);
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #041316;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    a.link { color: var(--accent); text-decoration: none; font-weight: 600; }
+    a.link:hover { text-decoration: underline; }
+    footer {
+      margin-top: 32px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
-  <span class="badge">&lt;1 MB · GPU Live Wallpapers · 100% Offline</span>
-  <h1>MotionLite</h1>
-  <p>Real-time GPU live wallpapers and Photo Studio for Android phones and foldables — fast, light on battery, with zero internet permission and zero data shared.</p>
-  <div class="card">
-    <ul>
-      <li>27 live GPU designs across Fluid, Lines, and Pixel families</li>
-      <li>Live Photo Studio with scene motion, lighting, subject cutout, glowing pins, and brush effects</li>
-      <li>Built for slab phones and foldables with 7 live charging animations</li>
-      <li>100% offline: no internet permission, no ads, no trackers, no accounts</li>
-    </ul>
-    <p style="margin-bottom:0;"><a href="./privacy.html">Read the MotionLite Privacy Policy →</a></p>
-  </div>
-  <p style="margin-top:28px;font-size:0.9rem;">Developer: Tom Van Hoeydonck · Support: <a href="mailto:vanhoeydonck.tom@gmail.com">vanhoeydonck.tom@gmail.com</a></p>
+  <main>
+    <span class="pill">&lt;1 MB · GPU Live Wallpapers · 100% Offline</span>
+    <h1>MotionLite</h1>
+    <p class="lead">Real-time GPU live wallpapers and Photo Studio for Android phones and foldables — styled in a clean Liquid Glass studio with zero internet permission and zero data shared.</p>
+
+    <section class="stats" aria-label="Highlights">
+      <div class="stat">
+        <div class="stat-val mint">&lt;1 MB</div>
+        <div class="stat-lbl">Pure GPU shaders, no heavy video loops</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val gold">17&times; less GPU</div>
+        <div class="stat-lbl">Adaptive 20–90 fps with thermal guard</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">0% hidden drain</div>
+        <div class="stat-lbl">Pauses when off-screen + pure black OLED</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val mint">0 data shared</div>
+        <div class="stat-lbl">No internet permission, ads, or accounts</div>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Features">
+      <article class="card">
+        <h2>27 Live GPU Designs</h2>
+        <p>Fluid, Lines, and Pixel shader families with 8 palettes, a 3-color Custom board, Monet Sync, pure black Dark mode, and paper-white Light mode.</p>
+      </article>
+      <article class="card">
+        <h2>Live Photo Studio</h2>
+        <p>Turn any photo into a living scene with drifting clouds and water, Golden Hour &amp; Night lighting, film looks, subject cutout, glowing pins, brush paint, and 8 live GPU filters.</p>
+      </article>
+      <article class="card">
+        <h2>Lock Screen &amp; Foldables</h2>
+        <p>Fingerprint-aligned unlock bursts, wake animation, stronger 3D lock tilt, optional Always On Display motion, plus separate Cover &amp; unfolded styles with hinge animations.</p>
+      </article>
+      <article class="card">
+        <h2>Charging, Calls &amp; Music</h2>
+        <p>7 live charging animations (Side Glow, Power Stream, Liquid Rise, Comet Ring, and more), incoming &amp; active call edge lighting, and smooth or on-device Live Beat Sync audio reactivity.</p>
+      </article>
+    </section>
+
+    <div class="footer-card">
+      <div>
+        <strong style="color:#fff;">Privacy by architecture</strong><br>
+        <span style="color:var(--muted);font-size:0.92rem;">MotionLite has no internet permission. Photos stay on your device, and optional Live Beat Sync runs strictly in memory.</span>
+      </div>
+      <a class="btn" href="./privacy.html">Read Privacy Policy &rarr;</a>
+    </div>
+
+    <footer>
+      <span>Developer: Tom Van Hoeydonck</span>
+      <span>Support: <a class="link" href="mailto:vanhoeydonck.tom@gmail.com">vanhoeydonck.tom@gmail.com</a></span>
+    </footer>
+  </main>
 </body>
 </html>
